@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "severity": "error",
+      "column": "stg_orders.amount",
+      "change": "retyped",
+      "node": "totals"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": true,
+    "failing": [
+      "model.corpus.totals"
+    ],
+    "skipped": []
+  },
+  "known_gap": "The rules rate a retyped column by joins and comparisons only. Whether a function accepts the new type would need every function's signature in every dialect, so this is reported as a note and counts as a miss."
+}

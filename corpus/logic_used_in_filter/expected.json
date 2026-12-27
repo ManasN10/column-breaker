@@ -1,0 +1,15 @@
+{
+  "findings": [
+    {
+      "severity": "warning",
+      "column": "stg_orders.amount",
+      "change": "logic_changed",
+      "node": "big"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": false,
+    "failing": [],
+    "skipped": []
+  }
+}

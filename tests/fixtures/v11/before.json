@@ -1,0 +1,206 @@
+{
+ "exposures": {},
+ "metadata": {
+  "adapter_type": "duckdb",
+  "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v11.json",
+  "dbt_version": "1.7.20"
+ },
+ "nodes": {
+  "model.corpus.int_orders": {
+   "alias": "int_orders",
+   "checksum": {
+    "checksum": "05db20f1abf2a05c88d53d05cce9f3e78ebd6ab25c06b3de9672b425597362ca",
+    "name": "sha256"
+   },
+   "compiled_code": "select * from \"corpus\".\"main\".\"stg_orders\" where amount > 0",
+   "config": {
+    "materialized": "table"
+   },
+   "database": "corpus",
+   "depends_on": {
+    "nodes": [
+     "model.corpus.stg_orders"
+    ]
+   },
+   "language": "sql",
+   "name": "int_orders",
+   "original_file_path": "models/int_orders.sql",
+   "resource_type": "model",
+   "schema": "main",
+   "unique_id": "model.corpus.int_orders"
+  },
+  "model.corpus.report": {
+   "alias": "report",
+   "checksum": {
+    "checksum": "9d56554880f882dcc68d2479cedec0d08aa3fc7f929576f5d1457babd23ee44e",
+    "name": "sha256"
+   },
+   "compiled_code": "select status, sum(amount) as total from \"corpus\".\"main\".\"int_orders\" group by 1",
+   "config": {
+    "materialized": "table"
+   },
+   "database": "corpus",
+   "depends_on": {
+    "nodes": [
+     "model.corpus.int_orders"
+    ]
+   },
+   "language": "sql",
+   "name": "report",
+   "original_file_path": "models/report.sql",
+   "resource_type": "model",
+   "schema": "main",
+   "unique_id": "model.corpus.report"
+  },
+  "model.corpus.stg_customers": {
+   "alias": "stg_customers",
+   "checksum": {
+    "checksum": "d538487fbb0e892bd7ba7daeb9004bde93d7a04a170c500ea6304605b6806590",
+    "name": "sha256"
+   },
+   "compiled_code": "select\n    id as customer_id,\n    first_name,\n    last_name,\n    email,\n    country\nfrom \"corpus\".\"main\".\"raw_customers\"",
+   "config": {
+    "materialized": "table"
+   },
+   "database": "corpus",
+   "depends_on": {
+    "nodes": [
+     "seed.corpus.raw_customers"
+    ]
+   },
+   "language": "sql",
+   "name": "stg_customers",
+   "original_file_path": "models/stg_customers.sql",
+   "resource_type": "model",
+   "schema": "main",
+   "unique_id": "model.corpus.stg_customers"
+  },
+  "model.corpus.stg_orders": {
+   "alias": "stg_orders",
+   "checksum": {
+    "checksum": "850d2391effd5926c4f2b516a129962a31c2645962a86211e31167087105efe1",
+    "name": "sha256"
+   },
+   "compiled_code": "select\n    id as order_id,\n    customer_id,\n    order_date,\n    status,\n    amount,\n    discount\nfrom \"corpus\".\"main\".\"raw_orders\"",
+   "config": {
+    "materialized": "table"
+   },
+   "database": "corpus",
+   "depends_on": {
+    "nodes": [
+     "seed.corpus.raw_orders"
+    ]
+   },
+   "language": "sql",
+   "name": "stg_orders",
+   "original_file_path": "models/stg_orders.sql",
+   "resource_type": "model",
+   "schema": "main",
+   "unique_id": "model.corpus.stg_orders"
+  },
+  "model.corpus.stg_payments": {
+   "alias": "stg_payments",
+   "checksum": {
+    "checksum": "c3ae4e512eb6d1ea432df7dbe2fbc27aff1a0929adc2192fceb201467345b9d1",
+    "name": "sha256"
+   },
+   "compiled_code": "select\n    id as payment_id,\n    order_id,\n    method,\n    amount as paid,\n    status as payment_status\nfrom \"corpus\".\"main\".\"raw_payments\"",
+   "config": {
+    "materialized": "table"
+   },
+   "database": "corpus",
+   "depends_on": {
+    "nodes": [
+     "seed.corpus.raw_payments"
+    ]
+   },
+   "language": "sql",
+   "name": "stg_payments",
+   "original_file_path": "models/stg_payments.sql",
+   "resource_type": "model",
+   "schema": "main",
+   "unique_id": "model.corpus.stg_payments"
+  },
+  "seed.corpus.raw_archive": {
+   "alias": "raw_archive",
+   "checksum": {
+    "checksum": "5cc35df2d022743b664605b3864defc18cc86073c8883b61fed4a2259483a75f",
+    "name": "sha256"
+   },
+   "config": {
+    "delimiter": ",",
+    "materialized": "seed"
+   },
+   "database": "corpus",
+   "depends_on": {
+    "nodes": []
+   },
+   "name": "raw_archive",
+   "original_file_path": "seeds/raw_archive.csv",
+   "resource_type": "seed",
+   "schema": "main",
+   "unique_id": "seed.corpus.raw_archive"
+  },
+  "seed.corpus.raw_customers": {
+   "alias": "raw_customers",
+   "checksum": {
+    "checksum": "ba43e59f31aec84975462b1a9c1d9940849e326fafd1c1b970bd9683e0b3f436",
+    "name": "sha256"
+   },
+   "config": {
+    "delimiter": ",",
+    "materialized": "seed"
+   },
+   "database": "corpus",
+   "depends_on": {
+    "nodes": []
+   },
+   "name": "raw_customers",
+   "original_file_path": "seeds/raw_customers.csv",
+   "resource_type": "seed",
+   "schema": "main",
+   "unique_id": "seed.corpus.raw_customers"
+  },
+  "seed.corpus.raw_orders": {
+   "alias": "raw_orders",
+   "checksum": {
+    "checksum": "873bce410ba2a90c59d8b44ee9bb23e4dd07dd7814cc72323b7e0c301ba80a09",
+    "name": "sha256"
+   },
+   "config": {
+    "delimiter": ",",
+    "materialized": "seed"
+   },
+   "database": "corpus",
+   "depends_on": {
+    "nodes": []
+   },
+   "name": "raw_orders",
+   "original_file_path": "seeds/raw_orders.csv",
+   "resource_type": "seed",
+   "schema": "main",
+   "unique_id": "seed.corpus.raw_orders"
+  },
+  "seed.corpus.raw_payments": {
+   "alias": "raw_payments",
+   "checksum": {
+    "checksum": "ade3ec3a3b279142047b78d8a6b1826d0e7e2995422a160e3c0f7fcb7ad13d90",
+    "name": "sha256"
+   },
+   "config": {
+    "delimiter": ",",
+    "materialized": "seed"
+   },
+   "database": "corpus",
+   "depends_on": {
+    "nodes": []
+   },
+   "name": "raw_payments",
+   "original_file_path": "seeds/raw_payments.csv",
+   "resource_type": "seed",
+   "schema": "main",
+   "unique_id": "seed.corpus.raw_payments"
+  }
+ },
+ "sources": {}
+}

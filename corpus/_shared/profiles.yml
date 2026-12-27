@@ -1,0 +1,7 @@
+corpus:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: corpus.duckdb
+      threads: 2

@@ -1,0 +1,15 @@
+{
+  "findings": [
+    {
+      "severity": "warning",
+      "column": "stg_payments.order_id",
+      "change": "retyped",
+      "node": "paid"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": false,
+    "failing": [],
+    "skipped": []
+  }
+}

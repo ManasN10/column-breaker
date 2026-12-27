@@ -1,0 +1,12 @@
+name: corpus
+version: '1.0'
+profile: corpus
+model-paths: [models]
+seed-paths: [seeds]
+snapshot-paths: [snapshots]
+models:
+  corpus:
+    +materialized: table
+flags:
+  send_anonymous_usage_stats: false
+  partial_parse: false

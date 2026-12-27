@@ -1,0 +1,15 @@
+{
+  "findings": [
+    {
+      "severity": "warning",
+      "column": "pairs.*",
+      "change": "grain_changed",
+      "node": "pairs"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": false,
+    "failing": [],
+    "skipped": []
+  }
+}

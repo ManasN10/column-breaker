@@ -1,0 +1,54 @@
+{
+  "cases": 60,
+  "builds_that_fail": 32,
+  "by_case": {
+    "precision": 1.0,
+    "recall": 0.9375,
+    "true_positives": 30,
+    "false_positives": 0,
+    "false_negatives": 2,
+    "true_negatives": 28
+  },
+  "by_failing_node": {
+    "precision": 1.0,
+    "recall": 0.9375,
+    "true_positives": 30,
+    "false_positives": 0,
+    "false_negatives": 2
+  },
+  "disagreements_with_dbt_build": [
+    {
+      "case": "retyped_into_sum",
+      "dbt_build": "fails",
+      "tool": "no error"
+    },
+    {
+      "case": "unparsed_model_breaks",
+      "dbt_build": "fails",
+      "tool": "unknown"
+    }
+  ],
+  "findings_exactly_as_written": 59,
+  "different_findings": [
+    {
+      "case": "retyped_into_sum",
+      "missing": [
+        {
+          "severity": "error",
+          "column": "stg_orders.amount",
+          "change": "retyped",
+          "node": "totals"
+        }
+      ],
+      "extra": [
+        {
+          "severity": "info",
+          "column": "stg_orders.amount",
+          "change": "retyped",
+          "node": "totals"
+        }
+      ],
+      "known_gap": "The rules rate a retyped column by joins and comparisons only. Whether a function accepts the new type would need every function's signature in every dialect, so this is reported as a note and counts as a miss."
+    }
+  ]
+}

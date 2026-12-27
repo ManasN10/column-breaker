@@ -1,0 +1,117 @@
+name: Column Breaker
+description: Says which downstream dbt models a column change will break, before you merge
+branding:
+  icon: git-pull-request
+  color: orange
+
+inputs:
+  base-manifest:
+    description: manifest.json from `dbt compile` on the base version
+    required: true
+  head-manifest:
+    description: manifest.json from `dbt compile` on the pull request's version
+    required: true
+  base-catalog:
+    description: catalog.json for the base version. Lets `SELECT *` from sources be followed
+  head-catalog:
+    description: catalog.json for the pull request's version
+  config:
+    description: Settings file. column-breaker.yml is used when it exists
+  dialect:
+    description: duckdb, snowflake, bigquery or postgres. Read from the manifest by default
+  fail-on:
+    description: error, warning, unknown or never. Overrides the settings file
+  comment:
+    description: Set to false to only write the job summary
+    default: "true"
+  github-token:
+    description: Token that may write pull request comments
+    default: ${{ github.token }}
+  version:
+    description: Release to use, such as v1.0.0. The default matches the action's own version
+  binary:
+    description: Path to a column-breaker binary to use instead of a release
+
+outputs:
+  exit-code:
+    description: 0 for no errors, 1 for a breaking change, 2 when the comparison could not be made
+    value: ${{ steps.check.outputs.exit-code }}
+  json:
+    description: Path to the full report as JSON
+    value: ${{ steps.check.outputs.json }}
+
+runs:
+  using: composite
+  steps:
+    - name: Get Column Breaker
+      id: get
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        ACTION_REF: ${{ github.action_ref }}
+        CB_REPO: ${{ github.action_repository || github.repository }}
+        CB_BINARY: ${{ inputs.binary }}
+        CB_VERSION: ${{ inputs.version }}
+      run: |
+        if [ -n "$CB_BINARY" ]; then
+          echo "path=$(cd "$(dirname "$CB_BINARY")" && pwd)/$(basename "$CB_BINARY")" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        version=$CB_VERSION
+        if [ -z "$version" ]; then
+          case "$ACTION_REF" in v*.*.*) version=$ACTION_REF ;; *) version=latest ;; esac
+        fi
+        "$GITHUB_ACTION_PATH/scripts/install.sh" "$version" "$RUNNER_TEMP/column-breaker-bin"
+        echo "path=$RUNNER_TEMP/column-breaker-bin/column-breaker" >> "$GITHUB_OUTPUT"
+
+    - name: Check column changes
+      id: check
+      shell: bash
+      env:
+        CB: ${{ steps.get.outputs.path }}
+        BASE: ${{ inputs.base-manifest }}
+        HEAD: ${{ inputs.head-manifest }}
+        BASE_CATALOG: ${{ inputs.base-catalog }}
+        HEAD_CATALOG: ${{ inputs.head-catalog }}
+        CONFIG: ${{ inputs.config }}
+        DIALECT: ${{ inputs.dialect }}
+        FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        report=$RUNNER_TEMP/column-breaker.md
+        json=$RUNNER_TEMP/column-breaker.json
+        args=(check --base "$BASE" --head "$HEAD" --markdown-file "$report" --json-file "$json")
+        [ -z "$BASE_CATALOG" ] || args+=(--base-catalog "$BASE_CATALOG")
+        [ -z "$HEAD_CATALOG" ] || args+=(--head-catalog "$HEAD_CATALOG")
+        [ -z "$CONFIG" ] || args+=(--config "$CONFIG")
+        [ -z "$DIALECT" ] || args+=(--dialect "$DIALECT")
+        [ -z "$FAIL_ON" ] || args+=(--fail-on "$FAIL_ON")
+        code=0
+        "$CB" "${args[@]}" 2> "$RUNNER_TEMP/column-breaker.err" || code=$?
+        cat "$RUNNER_TEMP/column-breaker.err" >&2
+        if [ "$code" -gt 1 ]; then
+          # Replace any older verdict: a comparison that failed is not a pass.
+          {
+            printf '%s\n### ⚠️ Column Breaker could not compare the two versions\n\n```\n' '<!-- column-breaker -->'
+            sed 's/```//g' "$RUNNER_TEMP/column-breaker.err"
+            printf '```\n'
+          } > "$report"
+        fi
+        {
+          echo "exit-code=$code"
+          echo "report=$report"
+          echo "json=$json"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Report
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        CB_COMMENT: ${{ inputs.comment }}
+        REPORT: ${{ steps.check.outputs.report }}
+      run: python3 "$GITHUB_ACTION_PATH/scripts/comment.py" "$REPORT"
+
+    - name: Result
+      shell: bash
+      env:
+        CODE: ${{ steps.check.outputs.exit-code }}
+      run: exit "$CODE"

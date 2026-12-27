@@ -1,0 +1,64 @@
+{
+  "total": {
+    "models": 401,
+    "models_with_compiled_sql": 394,
+    "parsed": 394,
+    "fully_understood": 386,
+    "parse_rate": 1.0
+  },
+  "projects": {
+    "jaffle_shop_duckdb": {
+      "commit": "20cc904",
+      "models": 5,
+      "models_with_compiled_sql": 5,
+      "parsed": 5,
+      "fully_understood": 5,
+      "reasons_for_unknown": {},
+      "unsupported_sql": {},
+      "columns_match_catalog": 5
+    },
+    "jaffle-shop": {
+      "commit": "5beb145",
+      "models": 13,
+      "models_with_compiled_sql": 13,
+      "parsed": 13,
+      "fully_understood": 13,
+      "reasons_for_unknown": {},
+      "unsupported_sql": {},
+      "columns_match_catalog": 13
+    },
+    "octocatalog": {
+      "commit": "65bbe46",
+      "models": 6,
+      "models_with_compiled_sql": 6,
+      "parsed": 6,
+      "fully_understood": 6,
+      "reasons_for_unknown": {},
+      "unsupported_sql": {}
+    },
+    "nba-monte-carlo": {
+      "commit": "181dc0b",
+      "models": 68,
+      "models_with_compiled_sql": 64,
+      "parsed": 64,
+      "fully_understood": 59,
+      "reasons_for_unknown": {
+        "selects * from a table whose columns are not known": 5,
+        "written in python, not SQL": 4
+      },
+      "unsupported_sql": {}
+    },
+    "tuva": {
+      "commit": "369a52d",
+      "models": 309,
+      "models_with_compiled_sql": 306,
+      "parsed": 306,
+      "fully_understood": 303,
+      "reasons_for_unknown": {
+        "no compiled SQL in the manifest": 3,
+        "was compiled without the tables it reads, so its column list is a placeholder": 3
+      },
+      "unsupported_sql": {}
+    }
+  }
+}

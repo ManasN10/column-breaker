@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "severity": "error",
+      "column": "orders.net",
+      "change": "never_existed",
+      "node": "orders"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": true,
+    "failing": [
+      "model.corpus.orders"
+    ],
+    "skipped": []
+  }
+}

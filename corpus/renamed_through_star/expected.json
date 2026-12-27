@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "severity": "error",
+      "column": "stg_orders.status",
+      "change": "renamed",
+      "node": "report"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": true,
+    "failing": [
+      "model.corpus.report"
+    ],
+    "skipped": []
+  }
+}

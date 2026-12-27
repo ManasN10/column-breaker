@@ -1,0 +1,79 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - uses: Swatinem/rust-cache@v2
+      - run: make setup
+      - run: make verify
+      - name: README numbers match the result files
+        run: .venv/bin/python scripts/readme_numbers.py
+      - uses: actions/upload-artifact@v5
+        with:
+          name: column-breaker
+          path: target/release/column-breaker
+
+  action:
+    name: Action on a fixed case and a breaking one
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with:
+          name: column-breaker
+          path: bin
+      - run: chmod +x bin/column-breaker
+      - id: fixed
+        uses: ./
+        with:
+          binary: bin/column-breaker
+          base-manifest: corpus/renamed_and_fixed/before/manifest.json
+          base-catalog: corpus/renamed_and_fixed/before/catalog.json
+          head-manifest: corpus/renamed_and_fixed/after/manifest.json
+          comment: "false"
+      - id: breaking
+        continue-on-error: true
+        uses: ./
+        with:
+          binary: bin/column-breaker
+          base-manifest: corpus/renamed_direct/before/manifest.json
+          base-catalog: corpus/renamed_direct/before/catalog.json
+          head-manifest: corpus/renamed_direct/after/manifest.json
+          comment: "false"
+      - id: missing
+        continue-on-error: true
+        uses: ./
+        with:
+          binary: bin/column-breaker
+          base-manifest: nowhere/manifest.json
+          head-manifest: corpus/renamed_direct/after/manifest.json
+          comment: "false"
+      - name: The three verdicts
+        env:
+          FIXED: ${{ steps.fixed.outputs.exit-code }}
+          BREAKING: ${{ steps.breaking.outputs.exit-code }} ${{ steps.breaking.outcome }}
+          MISSING: ${{ steps.missing.outputs.exit-code }} ${{ steps.missing.outcome }}
+        run: |
+          echo "$FIXED / $BREAKING / $MISSING"
+          test "$FIXED / $BREAKING / $MISSING" = "0 / 1 failure / 2 failure"

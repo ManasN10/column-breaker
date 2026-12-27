@@ -1,0 +1,15 @@
+{
+  "findings": [
+    {
+      "severity": "warning",
+      "column": "stg_orders.order_date",
+      "change": "retyped",
+      "node": "recent"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": false,
+    "failing": [],
+    "skipped": []
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "findings": [],
+  "dbt_build": {
+    "build_fails": false,
+    "failing": [],
+    "skipped": []
+  }
+}

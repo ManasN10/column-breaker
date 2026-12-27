@@ -1,0 +1,26 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/ManasN10/column-breaker"
+publish = false
+
+[workspace.dependencies]
+cb-model = { path = "crates/model" }
+cb-artifacts = { path = "crates/artifacts" }
+cb-lineage = { path = "crates/lineage" }
+cb-diff = { path = "crates/diff" }
+cb-impact = { path = "crates/impact" }
+cb-report = { path = "crates/report" }
+petgraph = "0.8.3"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0"
+sqlparser = { version = "0.64.0", features = ["visitor"] }
+
+[profile.release]
+lto = "thin"
+strip = true

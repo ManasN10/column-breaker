@@ -4,33 +4,36 @@ How to resume: read this file, run `git status` and `git log --oneline -10`, the
 
 | Milestone | Estimate | Start | End | Waiting |
 |---|---|---|---|---|
-| Whole build | 1.25 to 1.5 h, plus 30 min unattended | 2026-12-27 17:04 | | |
+| M0 to M5 | 1.25 to 1.5 h, plus 30 min unattended | 2026-12-27 17:04 | 2026-12-27 17:39 | none |
 
 ## M0 Artifacts (gate)
 - [x] Repo, hooks, identity
-- [ ] Build artifacts for two public projects
-- [ ] Workspace, neutral model, manifest and catalog readers
-- [ ] Parse all SQL, record the parse rate
-- [ ] Output columns match the catalog
+- [x] Build artifacts for two public projects
+- [x] Workspace, neutral model, manifest and catalog readers
+- [x] Parse all SQL, record the parse rate
+- [x] Output columns match the catalog
 
 ## M1 Lineage
-- [ ] Scopes, aliases, nested queries, star expansion, usage tags
-- [ ] 20 hand-drawn models match
+- [x] Scopes, aliases, nested queries, star expansion, usage tags
+- [x] 20 hand-drawn models match
 
 ## M2 Diff
-- [ ] 60 corpus cases, labeled by `dbt build`
-- [ ] Added, removed, renamed, retyped, logic changed
+- [x] 60 corpus cases, labeled by `dbt build`
+- [x] Added, removed, renamed, retyped, logic changed
 
 ## M3 Impact
-- [ ] Graph walk, severity, paths, text / JSON / Markdown
-- [ ] AC1, AC2, AC5
+- [x] Graph walk, severity, paths, text / JSON / Markdown
+- [x] AC1, AC2, AC5
 
 ## M4 Action
-- [ ] Composite action, release binaries, comment with fallback
-- [ ] AC6 on a test pull request
+- [x] Composite action, release binaries, comment with fallback
+- [x] AC6 on a test pull request
 
 ## M5 In the wild
-- [ ] AC3 public projects, AC4 speed
+- [x] AC3 public projects, AC4 speed
 
 ## M6 Publish
-- [ ] README, `make release-check`, tag
+- [x] README
+- [x] `make release-check` from a fresh clone
+- [ ] Owner confirms the AI assistance note, then tag `v1.0.0` (HUMAN_TODO.md)
+- [ ] Owner makes the repo public and publishes the Action

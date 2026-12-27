@@ -1,0 +1,16 @@
+[package]
+name = "cb-lineage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+cb-model.workspace = true
+petgraph.workspace = true
+serde.workspace = true
+sqlparser.workspace = true
+
+[dev-dependencies]
+proptest = "1"

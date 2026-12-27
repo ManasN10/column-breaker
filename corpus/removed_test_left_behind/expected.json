@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "severity": "error",
+      "column": "stg_orders.status",
+      "change": "removed",
+      "node": "not_null_stg_orders_status"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": true,
+    "failing": [
+      "test.corpus.not_null_stg_orders_status.2b01eecbd6"
+    ],
+    "skipped": []
+  }
+}
