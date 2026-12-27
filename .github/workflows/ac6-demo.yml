@@ -1,0 +1,20 @@
+name: AC6 demo
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+jobs:
+  columns:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release
+      - run: echo "name=$(cat demo-case.txt)" >> "$GITHUB_ENV"
+      - uses: ./
+        with:
+          binary: target/release/column-breaker
+          base-manifest: corpus/${{ env.name }}/before/manifest.json
+          base-catalog: corpus/${{ env.name }}/before/catalog.json
+          head-manifest: corpus/${{ env.name }}/after/manifest.json
