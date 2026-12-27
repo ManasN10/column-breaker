@@ -1,0 +1,10 @@
+/target
+/data/
+.env
+.venv/
+__pycache__/
+*.duckdb
+*.duckdb.wal
+/dist/
+/results/tmp/
+logs/
