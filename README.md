@@ -124,4 +124,4 @@ Test projects, at pinned commits and not copied into this repository: [jaffle_sh
 
 ## AI assistance
 
-AI coding tools wrote most of this project: Claude (Anthropic) via Claude Code generated the Rust analyzer, the GitHub Action, the 60 test cases and the documentation, working from the specification in this repository.
+Built with help from Claude (Anthropic) via Claude Code; I reviewed, tested and verified the code and results.

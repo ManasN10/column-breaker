@@ -35,5 +35,10 @@ How to resume: read this file, run `git status` and `git log --oneline -10`, the
 ## M6 Publish
 - [x] README
 - [x] `make release-check` from a fresh clone
-- [ ] Owner confirms the AI assistance note, then tag `v1.0.0` (HUMAN_TODO.md)
+- [x] Release builds work for all four targets (Release workflow, run by hand)
+- [ ] Owner reviews and tests, then tags `v1.0.0`: tag pushes and branch deletions were refused from the build machine
 - [ ] Owner makes the repo public and publishes the Action
+
+## State on 2026-12-27
+
+Every Build row in SPEC.md section 5 has evidence in docs/RESULTS.md. What is left belongs to the owner: review, the `v1.0.0` tag, going public, publishing the Action, and AC7.
