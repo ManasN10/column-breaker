@@ -1,0 +1,13 @@
+[package]
+name = "cb-report"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+cb-impact.workspace = true
+cb-model.workspace = true
+serde.workspace = true
+serde_json.workspace = true
