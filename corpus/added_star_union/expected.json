@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "severity": "error",
+      "column": "stg_orders.net",
+      "change": "added",
+      "node": "all_orders"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": true,
+    "failing": [
+      "model.corpus.all_orders"
+    ],
+    "skipped": []
+  }
+}

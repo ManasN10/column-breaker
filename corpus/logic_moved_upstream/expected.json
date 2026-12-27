@@ -1,0 +1,15 @@
+{
+  "findings": [
+    {
+      "severity": "info",
+      "column": "stg_orders.net",
+      "change": "added",
+      "node": "stg_orders"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": false,
+    "failing": [],
+    "skipped": []
+  }
+}

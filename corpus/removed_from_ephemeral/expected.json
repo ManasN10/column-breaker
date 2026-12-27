@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "severity": "error",
+      "column": "eph_orders.status",
+      "change": "removed",
+      "node": "orders"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": true,
+    "failing": [
+      "model.corpus.orders"
+    ],
+    "skipped": []
+  }
+}

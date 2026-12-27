@@ -1,0 +1,15 @@
+{
+  "findings": [
+    {
+      "severity": "warning",
+      "column": "stg_orders.status",
+      "change": "removed",
+      "node": "labels"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": false,
+    "failing": [],
+    "skipped": []
+  }
+}

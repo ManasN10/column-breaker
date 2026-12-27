@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "severity": "error",
+      "column": "stg_payments.status",
+      "change": "added",
+      "node": "paid_orders"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": true,
+    "failing": [
+      "model.corpus.paid_orders"
+    ],
+    "skipped": []
+  }
+}

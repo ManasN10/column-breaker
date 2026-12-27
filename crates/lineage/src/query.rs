@@ -236,6 +236,7 @@ impl<'a> Analyzer<'a> {
             columns,
             open,
             star_from,
+            also: None,
         }
     }
 
@@ -347,10 +348,10 @@ impl<'a> Analyzer<'a> {
         } else {
             Aliases::Fallback
         };
-        for filter in &select.having {
+        for filter in select.having.iter() {
             self.uses(filter, &scope(having_aliases), ctes, Usage::Filter);
         }
-        for filter in &select.qualify {
+        for filter in select.qualify.iter() {
             self.uses(filter, &scope(Aliases::Fallback), ctes, Usage::Filter);
         }
         for window in &select.named_window {
@@ -697,6 +698,7 @@ impl<'a> Analyzer<'a> {
         if let (1, Some(alias)) = (columns.len(), alias)
             && alias.columns.is_empty()
         {
+            relation.also = Some(relation.columns[0].name.clone());
             relation.columns[0] = column(self.fold(&alias.name));
         }
         self.rename_columns(&mut relation, alias);
@@ -730,6 +732,7 @@ impl<'a> Analyzer<'a> {
             columns: columns.collect(),
             open: lineage.open,
             star_from: vec![model.clone()],
+            also: None,
         }
     }
 

@@ -13,10 +13,16 @@ pub(crate) struct Relation {
     pub open: bool,
     /// Models whose full column list flows into this relation.
     pub star_from: Vec<ModelId>,
+    /// A second name for the only column, as in `range(5) AS i`, where `i.i`
+    /// and `i.range` are the same.
+    pub also: Option<String>,
 }
 
 impl Relation {
     pub fn find(&self, name: &str) -> Option<OutputColumn> {
+        if self.also.as_deref() == Some(name) {
+            return self.columns.first().cloned();
+        }
         let mut found = self.columns.iter().filter(|column| column.name == name);
         let mut first = found.next()?.clone();
         // Two columns with one name happen after `SELECT *` over a join.

@@ -1,0 +1,7 @@
+version: 2
+exposures:
+  - name: weekly_orders
+    label: Weekly orders
+    type: dashboard
+    owner: {name: Finance, email: finance@example.com}
+    depends_on: [ref('stg_orders')]

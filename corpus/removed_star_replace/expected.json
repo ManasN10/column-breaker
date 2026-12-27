@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "severity": "error",
+      "column": "stg_customers.email",
+      "change": "removed",
+      "node": "masked"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": true,
+    "failing": [
+      "model.corpus.masked"
+    ],
+    "skipped": []
+  }
+}

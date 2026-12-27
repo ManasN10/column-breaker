@@ -1,0 +1,15 @@
+{
+  "findings": [
+    {
+      "severity": "info",
+      "column": "stg_payments.status",
+      "change": "added",
+      "node": "stg_payments"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": false,
+    "failing": [],
+    "skipped": []
+  }
+}

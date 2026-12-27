@@ -1,0 +1,237 @@
+{
+ "nodes": {
+  "model.corpus.pairs": {
+   "columns": {
+    "customer_id": {
+     "index": 1,
+     "name": "customer_id",
+     "type": "INTEGER"
+    },
+    "status": {
+     "index": 2,
+     "name": "status",
+     "type": "VARCHAR"
+    }
+   }
+  },
+  "model.corpus.stg_customers": {
+   "columns": {
+    "country": {
+     "index": 5,
+     "name": "country",
+     "type": "VARCHAR"
+    },
+    "customer_id": {
+     "index": 1,
+     "name": "customer_id",
+     "type": "INTEGER"
+    },
+    "email": {
+     "index": 4,
+     "name": "email",
+     "type": "VARCHAR"
+    },
+    "first_name": {
+     "index": 2,
+     "name": "first_name",
+     "type": "VARCHAR"
+    },
+    "last_name": {
+     "index": 3,
+     "name": "last_name",
+     "type": "VARCHAR"
+    }
+   }
+  },
+  "model.corpus.stg_orders": {
+   "columns": {
+    "amount": {
+     "index": 5,
+     "name": "amount",
+     "type": "INTEGER"
+    },
+    "customer_id": {
+     "index": 2,
+     "name": "customer_id",
+     "type": "INTEGER"
+    },
+    "discount": {
+     "index": 6,
+     "name": "discount",
+     "type": "INTEGER"
+    },
+    "order_date": {
+     "index": 3,
+     "name": "order_date",
+     "type": "DATE"
+    },
+    "order_id": {
+     "index": 1,
+     "name": "order_id",
+     "type": "INTEGER"
+    },
+    "status": {
+     "index": 4,
+     "name": "status",
+     "type": "VARCHAR"
+    }
+   }
+  },
+  "model.corpus.stg_payments": {
+   "columns": {
+    "method": {
+     "index": 3,
+     "name": "method",
+     "type": "VARCHAR"
+    },
+    "order_id": {
+     "index": 2,
+     "name": "order_id",
+     "type": "INTEGER"
+    },
+    "paid": {
+     "index": 4,
+     "name": "paid",
+     "type": "INTEGER"
+    },
+    "payment_id": {
+     "index": 1,
+     "name": "payment_id",
+     "type": "INTEGER"
+    },
+    "payment_status": {
+     "index": 5,
+     "name": "payment_status",
+     "type": "VARCHAR"
+    }
+   }
+  },
+  "seed.corpus.raw_archive": {
+   "columns": {
+    "amount": {
+     "index": 5,
+     "name": "amount",
+     "type": "INTEGER"
+    },
+    "customer_id": {
+     "index": 2,
+     "name": "customer_id",
+     "type": "INTEGER"
+    },
+    "discount": {
+     "index": 6,
+     "name": "discount",
+     "type": "INTEGER"
+    },
+    "order_date": {
+     "index": 3,
+     "name": "order_date",
+     "type": "DATE"
+    },
+    "order_id": {
+     "index": 1,
+     "name": "order_id",
+     "type": "INTEGER"
+    },
+    "status": {
+     "index": 4,
+     "name": "status",
+     "type": "VARCHAR"
+    }
+   }
+  },
+  "seed.corpus.raw_customers": {
+   "columns": {
+    "country": {
+     "index": 5,
+     "name": "country",
+     "type": "VARCHAR"
+    },
+    "email": {
+     "index": 4,
+     "name": "email",
+     "type": "VARCHAR"
+    },
+    "first_name": {
+     "index": 2,
+     "name": "first_name",
+     "type": "VARCHAR"
+    },
+    "id": {
+     "index": 1,
+     "name": "id",
+     "type": "INTEGER"
+    },
+    "last_name": {
+     "index": 3,
+     "name": "last_name",
+     "type": "VARCHAR"
+    }
+   }
+  },
+  "seed.corpus.raw_orders": {
+   "columns": {
+    "amount": {
+     "index": 5,
+     "name": "amount",
+     "type": "INTEGER"
+    },
+    "customer_id": {
+     "index": 2,
+     "name": "customer_id",
+     "type": "INTEGER"
+    },
+    "discount": {
+     "index": 6,
+     "name": "discount",
+     "type": "INTEGER"
+    },
+    "id": {
+     "index": 1,
+     "name": "id",
+     "type": "INTEGER"
+    },
+    "order_date": {
+     "index": 3,
+     "name": "order_date",
+     "type": "DATE"
+    },
+    "status": {
+     "index": 4,
+     "name": "status",
+     "type": "VARCHAR"
+    }
+   }
+  },
+  "seed.corpus.raw_payments": {
+   "columns": {
+    "amount": {
+     "index": 4,
+     "name": "amount",
+     "type": "INTEGER"
+    },
+    "id": {
+     "index": 1,
+     "name": "id",
+     "type": "INTEGER"
+    },
+    "method": {
+     "index": 3,
+     "name": "method",
+     "type": "VARCHAR"
+    },
+    "order_id": {
+     "index": 2,
+     "name": "order_id",
+     "type": "INTEGER"
+    },
+    "status": {
+     "index": 5,
+     "name": "status",
+     "type": "VARCHAR"
+    }
+   }
+  }
+ },
+ "sources": {}
+}

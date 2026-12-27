@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "severity": "error",
+      "column": "stg_customers.email",
+      "change": "removed",
+      "node": "safe_customers"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": true,
+    "failing": [
+      "model.corpus.safe_customers"
+    ],
+    "skipped": []
+  }
+}

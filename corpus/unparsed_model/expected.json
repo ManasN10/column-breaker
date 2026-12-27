@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "severity": "unknown",
+      "node": "by_status"
+    },
+    {
+      "severity": "unknown",
+      "node": "report"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": false,
+    "failing": [],
+    "skipped": []
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "findings": [
+    {
+      "severity": "error",
+      "column": "stg_orders.amount",
+      "change": "retyped",
+      "node": "totals"
+    }
+  ],
+  "dbt_build": {
+    "build_fails": true,
+    "failing": [
+      "model.corpus.totals"
+    ],
+    "skipped": []
+  }
+}
