@@ -36,9 +36,10 @@ How to resume: read this file, run `git status` and `git log --oneline -10`, the
 - [x] README
 - [x] `make release-check` from a fresh clone
 - [x] Release builds work for all four targets (Release workflow, run by hand)
-- [ ] Owner reviews and tests, then tags `v1.0.0`: tag pushes and branch deletions were refused from the build machine
-- [ ] Owner makes the repo public and publishes the Action
+- [x] Owner reviewed the project (2026-12-27) and approved going public
+- [x] History, workflow logs and pull requests checked for secrets and personal details: none found
+- [ ] Owner makes the repo public, then creates the `v1.0.0` release on GitHub: both were refused from the build machine
 
 ## State on 2026-12-27
 
-Every Build row in SPEC.md section 5 has evidence in docs/RESULTS.md. What is left belongs to the owner: review, the `v1.0.0` tag, going public, publishing the Action, and AC7.
+Every Build row in SPEC.md section 5 has evidence in docs/RESULTS.md. What is left belongs to the owner: going public, the `v1.0.0` release, publishing the Action, and AC7.

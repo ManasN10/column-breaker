@@ -53,4 +53,8 @@ jobs:
       - run: |
           flags=(--generate-notes)
           case "$TAG" in *-*) flags+=(--prerelease) ;; esac
-          gh release create "$TAG" column-breaker-* --repo "$GITHUB_REPOSITORY" --title "$TAG" "${flags[@]}"
+          # The release already exists when the tag was made on GitHub's release page.
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" "${flags[@]}"
+          fi
+          gh release upload "$TAG" column-breaker-* --repo "$GITHUB_REPOSITORY" --clobber
