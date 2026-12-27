@@ -27,7 +27,7 @@ How to resume: read this file, run `git status` and `git log --oneline -10`, the
 
 ## M4 Action
 - [x] Composite action, release binaries, comment with fallback
-- [ ] AC6 on a test pull request
+- [x] AC6 on a test pull request
 
 ## M5 In the wild
 - [x] AC3 public projects, AC4 speed

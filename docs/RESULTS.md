@@ -9,7 +9,7 @@ Measured results, with the command that produced them. All runs: 2026-12-27, Lin
 | AC3 | 394 of 394 models with compiled SQL parsed, in 5 projects. 386 fully understood. No unsupported SQL in these five; the corpus has one unsupported form, DuckDB's `PIVOT` statement | `make public` | `results/public.json` |
 | AC4 | 500 models in about 0.5 seconds, slowest of 10 runs under 0.6. Target was 5 | `make bench` | `results/bench.json` |
 | AC5 | An unparsed model and its child are both unknown | `cargo test -p cb-cli unparsed` | `crates/cli/tests/cli.rs` |
-| AC6 | See below | Test pull request | |
+| AC6 | One comment, created on the first push and updated in place on the second | Pull request 2 in this repository, two pushes | Comment 8126493340: created 17:41:54, updated 17:44:11 UTC. The check failed on the first push and passed on the second. Also `tests/test_comment.py` against a fake GitHub |
 | AC7 | Open: needs someone outside the project | | |
 
 Beyond the acceptance rows: 909 of 909 machine-made changes to jaffle_shop_duckdb and jaffle-shop judged right, 215 failing models and tests all named, 0 false alarms (`make public`, `results/mutations.json`). Only names were changed this way, not types or logic.

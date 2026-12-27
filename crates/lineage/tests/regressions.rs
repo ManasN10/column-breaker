@@ -19,7 +19,11 @@ fn lineage(sql: &str, dialect: Dialect) -> NodeLineage {
             columns.into()
         }),
         contract: None,
-        depends_on: Vec::new(),
+        // Parents are analyzed first only if they are declared.
+        depends_on: sql
+            .iter()
+            .map(|_| ModelId("model.p.orders".into()))
+            .collect(),
         path: String::new(),
         checksum: String::new(),
     };
@@ -62,7 +66,8 @@ fn unread_with_entry_only_fails_where_the_warehouse_checks_it() {
     let duckdb = lineage(sql, Dialect::DuckDb);
     assert!(duckdb.problems.is_empty());
     assert_eq!(duckdb.dormant.len(), 1);
-    assert_eq!(lineage(sql, Dialect::Snowflake).problems.len(), 1);
+    let snowflake = lineage(sql, Dialect::Snowflake);
+    assert_eq!(snowflake.problems.len(), 1, "{snowflake:?}");
 }
 
 #[test]

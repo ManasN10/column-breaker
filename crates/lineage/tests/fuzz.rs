@@ -84,6 +84,11 @@ fn project(sql: String) -> Project {
             NodeKind::Seed
         },
         relation: vec![name.to_string()],
+        depends_on: ["t", "s"]
+            .iter()
+            .filter(|_| sql.is_some())
+            .map(|parent| ModelId(format!("model.p.{parent}")))
+            .collect(),
         sql,
         no_sql: None,
         ephemeral: false,
@@ -96,7 +101,6 @@ fn project(sql: String) -> Project {
                 .into(),
         ),
         contract: None,
-        depends_on: Vec::new(),
         path: String::new(),
         checksum: String::new(),
     };
