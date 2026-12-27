@@ -187,7 +187,10 @@ fn analyze_node(
     // column list, so the SQL that runs will be different.
     let placeholder = sql
         .contains("This star is only output during dbt compile")
-        .then(|| "was compiled without the tables it reads, so its column list is a placeholder".to_string());
+        .then(|| {
+            "was compiled without the tables it reads, so its column list is a placeholder"
+                .to_string()
+        });
     let mut analyzer = query::Analyzer::new(&node.id, dialect, project, relations, done);
     let output = analyzer.analyze(&query);
     let mut lineage = NodeLineage {
@@ -198,14 +201,19 @@ fn analyze_node(
         unsure: analyzer.unsure.into_iter().collect(),
         bindings: analyzer.bindings,
         grain: analyzer.grain,
-        unknown: analyzer.unsupported.or(placeholder).map(|reason| UnknownReason {
-            reason,
-            line: None,
-        }),
+        unknown: analyzer
+            .unsupported
+            .or(placeholder)
+            .map(|reason| UnknownReason { reason, line: None }),
         edges: Vec::new(),
     };
     if node.kind == NodeKind::Snapshot {
-        for name in ["dbt_scd_id", "dbt_updated_at", "dbt_valid_from", "dbt_valid_to"] {
+        for name in [
+            "dbt_scd_id",
+            "dbt_updated_at",
+            "dbt_valid_from",
+            "dbt_valid_to",
+        ] {
             lineage.columns.push(made_here(node, name, dialect));
         }
     }

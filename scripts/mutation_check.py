@@ -129,7 +129,8 @@ def main() -> None:
             if len(columns) > 1:
                 sql = f"select * exclude ({quoted}) from (\n{original}\n) as before_change"
                 changes.append((model, "removed", column, sql))
-            sql = f'select * rename ({quoted} as "{column}_v2") from (\n{original}\n) as before_change'
+            new = f'"{column}_v2"'
+            sql = f"select * rename ({quoted} as {new}) from (\n{original}\n) as before_change"
             changes.append((model, "renamed", column, sql))
         # A name that other models already use is the interesting one to add.
         others = {

@@ -8,8 +8,7 @@ use sqlparser::ast::{
     Distinct, ExcludeSelectItem, Expr, FunctionArg, FunctionArgExpr, GroupByExpr, Ident,
     JoinConstraint, JoinOperator, NamedWindowExpr, ObjectName, ObjectNamePart, OrderByExpr,
     OrderByKind, Query, RenameSelectItem, Select, SelectItem, SelectItemQualifiedWildcardKind,
-    SetExpr, SetOperator, SetQuantifier, TableAlias, TableFactor, Value,
-    WildcardAdditionalOptions,
+    SetExpr, SetOperator, SetQuantifier, TableAlias, TableFactor, Value, WildcardAdditionalOptions,
 };
 use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
@@ -50,9 +49,22 @@ struct Evaluated {
 }
 
 const PSEUDO_COLUMNS: &[&str] = &[
-    "_file_name", "_partitiondate", "_partitiontime", "_table_suffix", "ctid", "current_date",
-    "current_time", "current_timestamp", "current_user", "localtime", "localtimestamp", "rowid",
-    "session_user", "sysdate", "user", "xmin",
+    "_file_name",
+    "_partitiondate",
+    "_partitiontime",
+    "_table_suffix",
+    "ctid",
+    "current_date",
+    "current_time",
+    "current_timestamp",
+    "current_user",
+    "localtime",
+    "localtimestamp",
+    "rowid",
+    "session_user",
+    "sysdate",
+    "user",
+    "xmin",
 ];
 
 impl<'a> Analyzer<'a> {
@@ -220,7 +232,11 @@ impl<'a> Analyzer<'a> {
             }
             SetExpr::Table(table) => {
                 let parts = [&table.schema_name, &table.table_name];
-                let parts: Vec<String> = parts.into_iter().flatten().map(|ident| ident.value.clone()).collect();
+                let parts: Vec<String> = parts
+                    .into_iter()
+                    .flatten()
+                    .map(|ident| ident.value.clone())
+                    .collect();
                 match self.relations.find(&parts) {
                     Some(model) => self.model_relation(model),
                     None => open_relation(parts),
@@ -243,7 +259,8 @@ impl<'a> Analyzer<'a> {
         use SetQuantifier::{All, AllByName, ByName, DistinctByName};
         let by_name = matches!(quantifier, ByName | AllByName | DistinctByName);
         if op == SetOperator::Union && !matches!(quantifier, All | AllByName) {
-            self.grain.push(("union distinct".into(), "union distinct".into()));
+            self.grain
+                .push(("union distinct".into(), "union distinct".into()));
         }
         let open = left.open || right.open;
         let mut star_from = left.star_from.clone();
@@ -404,8 +421,10 @@ impl<'a> Analyzer<'a> {
             Some(Distinct::On(items)) => {
                 for item in items {
                     let key = self.uses(item, &scope(Aliases::Fallback), ctes, Usage::GroupBy);
-                    self.grain
-                        .push((format!("distinct on {}", key.local), format!("distinct on {}", key.deep)));
+                    self.grain.push((
+                        format!("distinct on {}", key.local),
+                        format!("distinct on {}", key.deep),
+                    ));
                 }
             }
             _ => {}
@@ -855,7 +874,10 @@ impl<'a> Analyzer<'a> {
         for relation in &relations {
             for column in &relation.columns {
                 let is_merged = kind.is_none() && scope.merged.contains(&column.name);
-                match columns.iter_mut().find(|c| is_merged && c.name == column.name) {
+                match columns
+                    .iter_mut()
+                    .find(|c| is_merged && c.name == column.name)
+                {
                     Some(first) => merge_origins(&mut first.origins, &column.origins),
                     None => columns.push(column.clone()),
                 }
@@ -965,13 +987,7 @@ impl<'a> Analyzer<'a> {
         }
     }
 
-    fn evaluate(
-        &mut self,
-        expr: &Expr,
-        scope: &Scope,
-        ctes: &Ctes,
-        usage: Usage,
-    ) -> Evaluated {
+    fn evaluate(&mut self, expr: &Expr, scope: &Scope, ctes: &Ctes, usage: Usage) -> Evaluated {
         let walked = Walked::new(expr, self.dialect);
         let mut origins: Vec<Origin> = Vec::new();
         let mut texts: Vec<(String, String)> = Vec::new();
@@ -1115,9 +1131,10 @@ impl<'a> Analyzer<'a> {
     fn implied_name(&self, expr: &Expr) -> String {
         match strip(expr) {
             Expr::Identifier(ident) => self.fold(ident),
-            Expr::CompoundIdentifier(parts) => {
-                parts.last().map(|ident| self.fold(ident)).unwrap_or_default()
-            }
+            Expr::CompoundIdentifier(parts) => parts
+                .last()
+                .map(|ident| self.fold(ident))
+                .unwrap_or_default(),
             other => self.dialect.fold(&other.to_string(), false),
         }
     }

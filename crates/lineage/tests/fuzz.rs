@@ -5,8 +5,10 @@ use cb_model::{Dialect, ModelId, Node, NodeKind, Project, TypedColumn};
 use proptest::prelude::*;
 
 fn name() -> impl Strategy<Value = String> {
-    prop::sample::select(vec!["a", "b", "t.a", "s.b", "\"A\"", "missing", "t", "c.d.e"])
-        .prop_map(str::to_string)
+    prop::sample::select(vec![
+        "a", "b", "t.a", "s.b", "\"A\"", "missing", "t", "c.d.e",
+    ])
+    .prop_map(str::to_string)
 }
 
 fn expr() -> impl Strategy<Value = String> {
@@ -22,7 +24,9 @@ fn expr() -> impl Strategy<Value = String> {
             (inner.clone(), inner.clone()).prop_map(|(a, b)| format!("{a} = {b}")),
             inner.clone().prop_map(|a| format!("sum({a})")),
             inner.clone().prop_map(|a| format!("cast({a} as varchar)")),
-            inner.clone().prop_map(|a| format!("list_transform({a}, x -> x)")),
+            inner
+                .clone()
+                .prop_map(|a| format!("list_transform({a}, x -> x)")),
             (inner.clone(), inner.clone())
                 .prop_map(|(a, b)| format!("case when {a} then {b} else {a} end")),
             (inner.clone(), inner.clone())

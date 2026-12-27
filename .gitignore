@@ -1,7 +1,7 @@
 /target
 /data/
 .env
-.venv/
+.venv
 __pycache__/
 *.duckdb
 *.duckdb.wal

@@ -124,7 +124,9 @@ def worker(names: list[str]) -> None:
         expected = json.loads(path.read_text())
         expected["dbt_build"] = label
         path.write_text(json.dumps(expected, indent=2) + "\n")
-        print(f"{'FAILS ' if label['build_fails'] else 'builds'} {name} {messages or ''}", flush=True)
+        print(
+            f"{'FAILS ' if label['build_fails'] else 'builds'} {name} {messages or ''}", flush=True
+        )
 
 
 def main() -> None:
@@ -135,7 +137,9 @@ def main() -> None:
     chunks = [names[i::WORKERS] for i in range(WORKERS) if names[i::WORKERS]]
 
     def launch(chunk: list[str]) -> int:
-        return subprocess.run([sys.executable, __file__, "--worker", *chunk], check=False).returncode
+        return subprocess.run(
+            [sys.executable, __file__, "--worker", *chunk], check=False
+        ).returncode
 
     with ThreadPoolExecutor(WORKERS) as pool:
         codes = list(pool.map(launch, chunks))

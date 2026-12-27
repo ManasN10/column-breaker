@@ -97,8 +97,13 @@ pub struct Edge {
 pub enum Change {
     Added,
     Removed,
-    Renamed { to: String },
-    Retyped { from: String, to: String },
+    Renamed {
+        to: String,
+    },
+    Retyped {
+        from: String,
+        to: String,
+    },
     LogicChanged,
     /// `GROUP BY`, `DISTINCT` or join keys changed, so rows may repeat or vanish.
     GrainChanged,
@@ -261,7 +266,10 @@ mod tests {
     fn short_names() {
         assert_eq!(ModelId("model.shop.orders".into()).short(), "orders");
         assert_eq!(ModelId("model.shop.orders.v2".into()).short(), "orders.v2");
-        assert_eq!(ModelId("source.shop.raw.orders".into()).short(), "raw.orders");
+        assert_eq!(
+            ModelId("source.shop.raw.orders".into()).short(),
+            "raw.orders"
+        );
         assert_eq!(
             ModelId("test.shop.not_null_orders_id.abc123".into()).short(),
             "not_null_orders_id"

@@ -143,8 +143,7 @@ fn explain(tracer: &Tracer, node: &Node, problem: &Problem) -> Vec<Explained> {
             let cause = tracer
                 .why_new(name, candidates)
                 .unwrap_or_else(|| own(name, Change::Added));
-            let reason =
-                format!("uses a bare `{name}`, which more than one joined table now has");
+            let reason = format!("uses a bare `{name}`, which more than one joined table now has");
             vec![(cause, Some(*usage), Some(*line), reason)]
         }
         Problem::UnionWidth {
@@ -185,12 +184,7 @@ fn explain(tracer: &Tracer, node: &Node, problem: &Problem) -> Vec<Explained> {
 }
 
 /// dbt refuses to build a model whose columns differ from its enforced contract.
-fn broken_contract(
-    tracer: &Tracer,
-    node: &Node,
-    dialect: Dialect,
-    findings: &mut Vec<Finding>,
-) {
+fn broken_contract(tracer: &Tracer, node: &Node, dialect: Dialect, findings: &mut Vec<Finding>) {
     let Some(contract) = &node.contract else {
         return;
     };
@@ -224,7 +218,10 @@ fn broken_contract(
     };
     let has = |name: &str| {
         let lineage = &tracer.head.lineage[&node.id];
-        lineage.columns.iter().any(|c| c.name.eq_ignore_ascii_case(name))
+        lineage
+            .columns
+            .iter()
+            .any(|c| c.name.eq_ignore_ascii_case(name))
     };
     for name in promised.iter().filter(|name| !has(name)) {
         report(
@@ -234,11 +231,17 @@ fn broken_contract(
         );
     }
     for column in &tracer.head.lineage[&node.id].columns {
-        if !promised.iter().any(|p| p.eq_ignore_ascii_case(&column.name)) {
+        if !promised
+            .iter()
+            .any(|p| p.eq_ignore_ascii_case(&column.name))
+        {
             report(
                 tracer.why_new(&column.name, one),
                 &column.name,
-                format!("has an enforced contract that does not list `{}`", column.name),
+                format!(
+                    "has an enforced contract that does not list `{}`",
+                    column.name
+                ),
             );
         }
     }
@@ -387,7 +390,12 @@ fn changed_values(tracer: &Tracer, findings: &mut Vec<Finding>) {
 }
 
 fn changed_grain(tracer: &Tracer, broken: &BTreeSet<ModelId>, findings: &mut Vec<Finding>) {
-    for model in tracer.changes.grain.iter().filter(|id| !broken.contains(id)) {
+    for model in tracer
+        .changes
+        .grain
+        .iter()
+        .filter(|id| !broken.contains(id))
+    {
         let column = Column::new(model, "*");
         let below = tracer.below(model);
         findings.push(Finding {
@@ -462,9 +470,10 @@ fn unknown(tracer: &Tracer) -> Vec<Unknown> {
                 old.line,
             )),
             _ => {
-                let doubt = now.unsure.iter().find(|unsure| {
-                    tracer.why_lost(&unsure.name, &unsure.candidates).is_some()
-                });
+                let doubt = now
+                    .unsure
+                    .iter()
+                    .find(|unsure| tracer.why_lost(&unsure.name, &unsure.candidates).is_some());
                 doubt.map(|unsure| (format!("may still read `{}`", unsure.name), None))
             }
         };

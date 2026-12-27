@@ -57,10 +57,7 @@ impl fmt::Display for ArtifactError {
 impl std::error::Error for ArtifactError {}
 
 /// Reads `manifest.json`, and `catalog.json` when there is one.
-pub fn read_project(
-    manifest: &Path,
-    catalog: Option<&Path>,
-) -> Result<Project, ArtifactError> {
+pub fn read_project(manifest: &Path, catalog: Option<&Path>) -> Result<Project, ArtifactError> {
     let text = std::fs::read_to_string(manifest).map_err(|error| {
         let path = manifest.display().to_string();
         if error.kind() == std::io::ErrorKind::NotFound {

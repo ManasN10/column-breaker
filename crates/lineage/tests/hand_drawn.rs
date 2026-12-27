@@ -44,7 +44,10 @@ fn project(sql: &str, dialect: Dialect) -> Project {
         ..table("it", &[], dialect)
     });
     Project {
-        nodes: nodes.into_iter().map(|node| (node.id.clone(), node)).collect(),
+        nodes: nodes
+            .into_iter()
+            .map(|node| (node.id.clone(), node))
+            .collect(),
         ..Project::default()
     }
 }

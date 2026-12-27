@@ -93,7 +93,10 @@ pub fn run(args: &Args) -> Result<u8, Box<dyn Error + Send + Sync>> {
         Format::Json => println!("{json}"),
         Format::Markdown => print!("{markdown}"),
     }
-    if matches!(std::env::var("CB_LOG").as_deref(), Ok("info" | "debug" | "trace")) {
+    if matches!(
+        std::env::var("CB_LOG").as_deref(),
+        Ok("info" | "debug" | "trace")
+    ) {
         eprintln!(
             "column-breaker: {} models in {} ms",
             assessment.models,

@@ -86,7 +86,9 @@ fn compare_columns(
             },
             None => Change::Removed,
         };
-        changes.columns.insert(Column::new(id, &column.name), change);
+        changes
+            .columns
+            .insert(Column::new(id, &column.name), change);
     }
     for column in added {
         changes
@@ -99,9 +101,10 @@ fn compare_columns(
         };
         let column = Column::new(id, &before.name);
         if let Some((from, to)) = type_change(&column, base, head) {
-            let inherited = after.origins.iter().any(|origin| {
-                origin.direct && type_change(&origin.column, base, head).is_some()
-            });
+            let inherited = after
+                .origins
+                .iter()
+                .any(|origin| origin.direct && type_change(&origin.column, base, head).is_some());
             if !inherited {
                 changes.columns.insert(column, Change::Retyped { from, to });
             }

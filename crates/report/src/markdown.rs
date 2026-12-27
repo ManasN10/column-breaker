@@ -87,13 +87,13 @@ pub fn markdown(assessment: &Assessment) -> String {
             plural(info.len(), "note")
         );
         for finding in info.iter().take(MAX_ROWS) {
-            let _ = writeln!(
-                out,
-                "- {}: {} {}",
-                changed(finding),
-                code(finding.node.short()),
-                finding.reason
-            );
+            // A note on the changed model itself doesn't need its name twice.
+            let place = if finding.node == finding.column.model {
+                String::new()
+            } else {
+                format!("{} ", code(finding.node.short()))
+            };
+            let _ = writeln!(out, "- {}: {place}{}", changed(finding), finding.reason);
         }
         cut(&mut out, info.len());
         out.push_str("\n</details>\n");

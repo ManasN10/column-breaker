@@ -82,9 +82,9 @@ impl Config {
             }
             !ignored
         });
-        assessment
-            .findings
-            .sort_by(|a, b| (a.severity, &a.column, &a.node).cmp(&(b.severity, &b.column, &b.node)));
+        assessment.findings.sort_by(|a, b| {
+            (a.severity, &a.column, &a.node).cmp(&(b.severity, &b.column, &b.node))
+        });
     }
 
     pub fn fails(&self, assessment: &Assessment) -> bool {

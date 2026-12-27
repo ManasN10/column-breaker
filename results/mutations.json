@@ -1,0 +1,46 @@
+{
+  "total": {
+    "changes": 909,
+    "changes_that_break": 115,
+    "changes_judged_right": 909,
+    "true_positives": 215,
+    "false_positives": 0,
+    "false_negatives": 0
+  },
+  "projects": [
+    {
+      "project": "jaffle_shop_duckdb",
+      "changes": 122,
+      "by_kind": {
+        "removed": 27,
+        "renamed": 27,
+        "added": 68
+      },
+      "changes_that_break": 41,
+      "true_positives": 73,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "changes_judged_right": 122,
+      "precision": 1.0,
+      "recall": 1.0,
+      "wrong": []
+    },
+    {
+      "project": "jaffle-shop",
+      "changes": 787,
+      "by_kind": {
+        "removed": 85,
+        "renamed": 86,
+        "added": 616
+      },
+      "changes_that_break": 74,
+      "true_positives": 142,
+      "false_positives": 0,
+      "false_negatives": 0,
+      "changes_judged_right": 787,
+      "precision": 1.0,
+      "recall": 1.0,
+      "wrong": []
+    }
+  ]
+}
