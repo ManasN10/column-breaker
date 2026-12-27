@@ -2,7 +2,7 @@
 
 use crate::expr::{Walked, shorten, strip};
 use crate::scope::{Aliases, Hit, Relation, Scope, merge_models, merge_origins};
-use crate::{Lineage, Origin, OutputColumn, Problem, Relations, Unsure};
+use crate::{Binding, Lineage, Origin, OutputColumn, Problem, Relations, Unsure};
 use cb_model::{Column, Dialect, Edge, ModelId, Project, Usage};
 use sqlparser::ast::{
     Distinct, ExcludeSelectItem, Expr, FunctionArg, FunctionArgExpr, GroupByExpr, Ident,
@@ -14,7 +14,8 @@ use sqlparser::ast::{
 use std::collections::{BTreeSet, HashMap};
 use std::rc::Rc;
 
-type Ctes = HashMap<String, Rc<Relation>>;
+/// Each `WITH` entry with a number, so uses of it can be counted.
+type Ctes = HashMap<String, (usize, Rc<Relation>)>;
 
 pub(crate) struct Analyzer<'a> {
     id: &'a ModelId,
@@ -27,6 +28,18 @@ pub(crate) struct Analyzer<'a> {
     pub unsure: BTreeSet<Unsure>,
     pub grain: Vec<(String, String)>,
     pub unsupported: Option<String>,
+    /// Problems inside `WITH` entries that nothing reads.
+    pub dormant: BTreeSet<Problem>,
+    /// What each name in the SQL turned out to mean, in reading order.
+    pub bindings: Vec<Binding>,
+    next_cte: usize,
+    used_ctes: BTreeSet<usize>,
+}
+
+struct CteRecord {
+    number: usize,
+    problems: BTreeSet<Problem>,
+    reads: BTreeSet<usize>,
 }
 
 /// What one expression reads, and its normal forms.
@@ -61,6 +74,10 @@ impl<'a> Analyzer<'a> {
             unsure: BTreeSet::new(),
             grain: Vec::new(),
             unsupported: None,
+            dormant: BTreeSet::new(),
+            bindings: Vec::new(),
+            next_cte: 0,
+            used_ctes: BTreeSet::new(),
         }
     }
 
@@ -90,27 +107,34 @@ impl<'a> Analyzer<'a> {
 
     fn query(&mut self, query: &Query, ctes: &Ctes, outer: Option<&Scope>) -> Relation {
         let mut ctes = ctes.clone();
-        if let Some(with) = &query.with {
-            for cte in &with.cte_tables {
-                let name = self.fold(&cte.alias.name);
-                if let Some(model) = self.relations.find_ephemeral(&name) {
-                    // dbt pastes ephemeral models in as nested queries. They
-                    // are nodes of their own, so changes are blamed on them.
-                    let relation = self.model_relation(model);
-                    ctes.insert(name, Rc::new(relation));
-                    continue;
-                }
-                if with.recursive
-                    && let SetExpr::SetOperation { left, .. } = cte.query.body.as_ref()
-                {
-                    let mut first = self.set_expr(left, None, &ctes, outer);
-                    self.rename_columns(&mut first, Some(&cte.alias));
-                    ctes.insert(name.clone(), Rc::new(first));
-                }
-                let mut relation = self.query(&cte.query, &ctes, outer);
-                self.rename_columns(&mut relation, Some(&cte.alias));
-                ctes.insert(name, Rc::new(relation));
+        let mut entries: Vec<CteRecord> = Vec::new();
+        let used_before = std::mem::take(&mut self.used_ctes);
+        for cte in query.with.iter().flat_map(|with| &with.cte_tables) {
+            let recursive = query.with.as_ref().is_some_and(|with| with.recursive);
+            let name = self.fold(&cte.alias.name);
+            let number = self.next_cte;
+            self.next_cte += 1;
+            if let Some(model) = self.relations.find_ephemeral(&name) {
+                // dbt pastes ephemeral models in as nested queries. They are
+                // nodes of their own, so changes are blamed on them.
+                let relation = self.model_relation(model);
+                ctes.insert(name, (number, Rc::new(relation)));
+                continue;
             }
+            let problems = std::mem::take(&mut self.problems);
+            if recursive && let SetExpr::SetOperation { left, .. } = cte.query.body.as_ref() {
+                let mut first = self.set_expr(left, None, &ctes, outer);
+                self.rename_columns(&mut first, Some(&cte.alias));
+                ctes.insert(name.clone(), (number, Rc::new(first)));
+            }
+            let mut relation = self.query(&cte.query, &ctes, outer);
+            self.rename_columns(&mut relation, Some(&cte.alias));
+            ctes.insert(name, (number, Rc::new(relation)));
+            entries.push(CteRecord {
+                number,
+                problems: std::mem::replace(&mut self.problems, problems),
+                reads: std::mem::take(&mut self.used_ctes),
+            });
         }
         if !query.pipe_operators.is_empty() {
             self.give_up("pipe syntax");
@@ -119,7 +143,20 @@ impl<'a> Analyzer<'a> {
             Some(OrderByKind::Expressions(items)) => Some(items),
             _ => None,
         };
-        self.set_expr(&query.body, order_by, &ctes, outer)
+        let output = self.set_expr(&query.body, order_by, &ctes, outer);
+        // Last to first, since an entry can only read the ones before it.
+        for entry in entries.into_iter().rev() {
+            // DuckDB never looks inside an entry that nothing reads. Other
+            // warehouses check it and fail.
+            if self.dialect != Dialect::DuckDb || self.used_ctes.contains(&entry.number) {
+                self.problems.extend(entry.problems);
+                self.used_ctes.extend(entry.reads);
+            } else {
+                self.dormant.extend(entry.problems);
+            }
+        }
+        self.used_ctes.extend(used_before);
+        output
     }
 
     fn set_expr(
@@ -538,7 +575,10 @@ impl<'a> Analyzer<'a> {
                 let raw: Vec<String> = parts.iter().map(|ident| ident.value.clone()).collect();
                 let cte = (folded.len() == 1).then(|| ctes.get(&folded[0])).flatten();
                 let mut relation = match (cte, self.relations.find(&raw)) {
-                    (Some(cte), _) => cte.as_ref().clone(),
+                    (Some((number, cte)), _) => {
+                        self.used_ctes.insert(*number);
+                        cte.as_ref().clone()
+                    }
                     (None, Some(model)) => self.model_relation(model),
                     (None, None) => open_relation(Vec::new()),
                 };
@@ -939,11 +979,19 @@ impl<'a> Analyzer<'a> {
         for site in &walked.sites {
             let last = &site.parts[site.parts.len() - 1];
             let line = last.span.start.line;
-            let as_written = || {
-                let name = self.fold(last);
-                (name.clone(), name)
-            };
-            match scope.resolve(&site.parts, self.dialect) {
+            let folded = self.fold(last);
+            let as_written = || (folded.clone(), folded.clone());
+            let hit = scope.resolve(&site.parts, self.dialect);
+            let name = self.missing_name(&site.parts, scope);
+            self.bindings.push(Binding {
+                name: name.clone(),
+                origins: match &hit {
+                    Hit::Column(column) => column.origins.clone(),
+                    _ => Vec::new(),
+                },
+                found: matches!(hit, Hit::Column(_)),
+            });
+            match hit {
                 Hit::Column(column) => {
                     texts.push((column.local.clone(), column.deep.clone()));
                     let mut found = column.origins.clone();
@@ -975,9 +1023,8 @@ impl<'a> Analyzer<'a> {
                 }
                 Hit::Missing(candidates) => {
                     let text = as_written();
-                    // The name that is missing: `a` in `a.b` when `a` is a
+                    // `name` is the part that is missing: `a` in `a.b` when `a` is a
                     // struct column, otherwise the column after the table.
-                    let name = self.missing_name(&site.parts, scope);
                     if !self.is_pseudo(&site.parts) {
                         self.problems.insert(Problem::Missing {
                             name,
@@ -990,7 +1037,6 @@ impl<'a> Analyzer<'a> {
                 }
                 Hit::Unsure(candidates) => {
                     texts.push(as_written());
-                    let name = self.missing_name(&site.parts, scope);
                     self.note_unsure(name, candidates);
                 }
             }

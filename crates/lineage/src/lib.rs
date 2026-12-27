@@ -80,6 +80,14 @@ pub struct Unsure {
     pub candidates: Vec<ModelId>,
 }
 
+/// What a name in the SQL turned out to mean.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Binding {
+    pub name: String,
+    pub origins: Vec<Origin>,
+    pub found: bool,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnknownReason {
     pub reason: String,
@@ -93,7 +101,10 @@ pub struct NodeLineage {
     pub open: bool,
     pub edges: Vec<Edge>,
     pub problems: Vec<Problem>,
+    /// Problems in a part of the SQL that the warehouse never looks at.
+    pub dormant: Vec<Problem>,
     pub unsure: Vec<Unsure>,
+    pub bindings: Vec<Binding>,
     /// Grouping, distinct and join keys, as (local, deep) expressions.
     pub grain: Vec<(String, String)>,
     /// Set when this model could not be understood.
@@ -172,15 +183,22 @@ fn analyze_node(
             );
         }
     };
+    // dbt_utils writes this comment when it could not ask the warehouse for a
+    // column list, so the SQL that runs will be different.
+    let placeholder = sql
+        .contains("This star is only output during dbt compile")
+        .then(|| "was compiled without the tables it reads, so its column list is a placeholder".to_string());
     let mut analyzer = query::Analyzer::new(&node.id, dialect, project, relations, done);
     let output = analyzer.analyze(&query);
     let mut lineage = NodeLineage {
         open: output.open,
         columns: output.columns,
         problems: analyzer.problems.into_iter().collect(),
+        dormant: analyzer.dormant.into_iter().collect(),
         unsure: analyzer.unsure.into_iter().collect(),
+        bindings: analyzer.bindings,
         grain: analyzer.grain,
-        unknown: analyzer.unsupported.map(|reason| UnknownReason {
+        unknown: analyzer.unsupported.or(placeholder).map(|reason| UnknownReason {
             reason,
             line: None,
         }),

@@ -171,6 +171,7 @@ pub struct Node {
 /// A dashboard, notebook or other consumer declared in dbt.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct Exposure {
+    pub id: ModelId,
     pub name: String,
     pub kind: String,
     pub url: Option<String>,

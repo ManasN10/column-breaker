@@ -1,5 +1,7 @@
 //! Command line entry point.
 
+mod check;
+mod config;
 mod inspect;
 
 use clap::{Parser, Subcommand};
@@ -15,6 +17,11 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Command {
+    /// Compare two versions of a dbt project and report what breaks
+    ///
+    /// Exits with 0 when nothing breaks, 1 when something does, and 2 when the
+    /// comparison itself could not be made.
+    Check(check::Args),
     /// Show what is understood about one version of a project, as JSON
     Inspect {
         #[arg(long)]
@@ -34,6 +41,7 @@ fn main() -> ExitCode {
     let run = || {
         let cli = Cli::parse();
         match cli.command {
+            Command::Check(args) => check::run(&args),
             Command::Inspect {
                 manifest,
                 catalog,

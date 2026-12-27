@@ -1,7 +1,7 @@
 {
   "findings": [
     {
-      "severity": "error",
+      "severity": "warning",
       "column": "stg_orders.status",
       "change": "removed",
       "node": "orders"

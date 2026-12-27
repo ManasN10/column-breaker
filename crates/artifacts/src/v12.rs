@@ -134,7 +134,8 @@ pub(crate) fn read(text: &str) -> Result<RawManifest, serde_json::Error> {
         path: source.original_file_path,
         ..RawNode::default()
     });
-    let exposures = manifest.exposures.into_values().map(|exposure| Exposure {
+    let exposures = manifest.exposures.into_iter().map(|(id, exposure)| Exposure {
+        id: ModelId(id),
         name: exposure.label.unwrap_or(exposure.name),
         kind: exposure.kind,
         url: exposure.url,

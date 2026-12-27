@@ -3,7 +3,7 @@
 use cb_model::{Dialect, normalize_type};
 use sqlparser::ast::{
     AccessExpr, BinaryOperator, CastKind, Expr, Function, FunctionArg, FunctionArgExpr,
-    FunctionArguments, Ident, InTarget, ObjectNamePart, Query, Value, VisitMut, VisitorMut,
+    FunctionArguments, Ident, InTarget, ObjectNamePart, Query, Value, ValueWithSpan, VisitMut, VisitorMut,
 };
 use std::collections::HashSet;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -224,6 +224,16 @@ impl VisitorMut for Collector {
         ControlFlow::Continue(())
     }
 
+    fn pre_visit_value(&mut self, value: &mut ValueWithSpan) -> ControlFlow<()> {
+        // Models can hold the time or id of the dbt run that compiled them.
+        if let Value::SingleQuotedString(text) = &mut value.value
+            && differs_every_run(text)
+        {
+            *text = "<run>".to_string();
+        }
+        ControlFlow::Continue(())
+    }
+
     fn pre_visit_expr(&mut self, expr: &mut Expr) -> ControlFlow<()> {
         if self.depth > 0 {
             return ControlFlow::Continue(());
@@ -290,4 +300,19 @@ impl VisitorMut for Collector {
         }
         ControlFlow::Continue(())
     }
+}
+
+/// A timestamp with microseconds, or a random UUID.
+fn differs_every_run(text: &str) -> bool {
+    let shape: String = text
+        .chars()
+        .map(|c| if c.is_ascii_digit() { '0' } else { c })
+        .collect();
+    let timestamp = shape.starts_with("0000-00-00 00:00:00.000000")
+        || shape.starts_with("0000-00-00T00:00:00.000000");
+    let groups: Vec<&str> = text.split('-').collect();
+    let uuid = groups.iter().map(|group| group.len()).eq([8, 4, 4, 4, 12])
+        && groups[2].starts_with('4')
+        && text.chars().all(|c| c == '-' || c.is_ascii_hexdigit());
+    timestamp || uuid
 }
