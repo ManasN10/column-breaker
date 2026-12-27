@@ -4,7 +4,7 @@
 
 - **Precision <!-- n:precision -->100%<!-- /n -->, recall <!-- n:recall -->93.8%<!-- /n -->** on <!-- n:cases -->60<!-- /n --> cases labeled by real `dbt build` runs: <!-- n:caught -->30<!-- /n --> of <!-- n:breaking -->32<!-- /n --> breaking changes caught, <!-- n:false_alarms -->0<!-- /n --> false alarms.
 - **<!-- n:changes_right -->909<!-- /n --> of <!-- n:changes -->909<!-- /n --> machine-made changes** to two real projects judged the same way DuckDB does. <!-- n:changes_break -->115<!-- /n --> of them break something.
-- **<!-- n:seconds -->0.5<!-- /n --> seconds** for a 500-model project.
+- **<!-- n:seconds -->1.1<!-- /n --> seconds** for a 500-model project.
 
 The comment it posts looks like this:
 

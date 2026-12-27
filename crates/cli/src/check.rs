@@ -60,14 +60,10 @@ pub fn run(args: &Args) -> Result<u8, Box<dyn Error + Send + Sync>> {
     let dialect = args.dialect.as_deref().or(config.dialect.as_deref());
     let dialect = crate::pick_dialect(dialect, &head)?;
 
-    let (base_lineage, head_lineage) = std::thread::scope(|scope| {
-        let base = std::thread::Builder::new()
-            .stack_size(256 << 20)
-            .spawn_scoped(scope, || cb_lineage::analyze(&base, dialect));
-        let head = cb_lineage::analyze(&head, dialect);
-        (base.map(std::thread::ScopedJoinHandle::join), head)
-    });
-    let base_lineage = base_lineage?.map_err(|_| "the base version could not be analyzed")?;
+    // One after the other: on the static Linux build, two threads spent most of
+    // their time waiting for each other to allocate memory.
+    let base_lineage = cb_lineage::analyze(&base, dialect);
+    let head_lineage = cb_lineage::analyze(&head, dialect);
     let base = Version {
         project: &base,
         lineage: &base_lineage,

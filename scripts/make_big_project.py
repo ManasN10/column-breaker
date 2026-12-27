@@ -14,7 +14,8 @@ import time
 import projects
 
 BIG = projects.ROOT / "data" / "big"
-BINARY = projects.ROOT / "target" / "release" / "column-breaker"
+# CB_BINARY times another build, such as the static one that releases ship.
+BINARY = projects.ROOT / os.environ.get("CB_BINARY", "target/release/column-breaker")
 STAGING, MIDDLE, MARTS = 100, 250, 150
 COLUMNS = 20
 RUNS = 10
@@ -110,6 +111,7 @@ def main() -> None:
         "models": report["models"],
         "columns_per_model": COLUMNS + 2,
         "manifest_megabytes": round(size / 1e6, 1),
+        "binary": str(BINARY.relative_to(projects.ROOT)),
         "runs": RUNS,
         "median_seconds": round(statistics.median(times), 3),
         "slowest_seconds": round(max(times), 3),

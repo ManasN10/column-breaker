@@ -26,3 +26,8 @@ Test: corpus case `removed_in_group_by`.
 
 The SQL parser's default feature pulls in a crate that compiles C, and the static Linux builds have no C compiler. The feature is off now. It guards against very deep SQL, which the tool handles with a large stack and a depth limit: SQL nested past the limit is unknown, not a crash.
 Test: `very_deep_sql_is_unknown_and_does_not_crash`, and the Release workflow run by hand before tagging.
+
+## The static Linux build was seven times slower
+
+The benchmark had only timed the ordinary build: 0.5 seconds. The static build that Linux users download took 3.2, because it analyzed both versions on two threads that kept waiting for each other to allocate memory. They now run one after the other, and the published number is for the static build.
+Test: `make bench` with `CB_BINARY` set to the static build, as in docs/RESULTS.md.
