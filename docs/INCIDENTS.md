@@ -21,3 +21,8 @@ Test: `function_alias_and_function_name_are_the_same_column`.
 
 A model that lost its grouping column was reported as broken, as having changed grouping, and as reading another column. Only the first helps. A broken model now gets no warnings about its rows.
 Test: corpus case `removed_in_group_by`.
+
+## Linux release builds failed
+
+The SQL parser's default feature pulls in a crate that compiles C, and the static Linux builds have no C compiler. The feature is off now. It guards against very deep SQL, which the tool handles with a large stack and a depth limit: SQL nested past the limit is unknown, not a crash.
+Test: `very_deep_sql_is_unknown_and_does_not_crash`, and the Release workflow run by hand before tagging.
