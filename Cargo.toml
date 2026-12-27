@@ -19,7 +19,9 @@ cb-report = { path = "crates/report" }
 petgraph = "0.8.3"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0"
-sqlparser = { version = "0.64.0", features = ["visitor"] }
+# Without the default `recursive-protection`, which needs a C compiler. The command
+# line runs on a large stack instead, and parsing has a depth limit.
+sqlparser = { version = "0.64.0", default-features = false, features = ["std", "visitor"] }
 
 [profile.release]
 lto = "thin"

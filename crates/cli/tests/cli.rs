@@ -147,3 +147,37 @@ fn reads_manifests_from_dbt_1_7() {
     assert_eq!(output.status.code(), Some(1), "{text}");
     assert!(text.contains("stg_orders.status renamed to order_status"));
 }
+
+#[test]
+fn very_deep_sql_is_unknown_and_does_not_crash() {
+    let case = root().join("corpus/removed_direct_select/before/manifest.json");
+    let mut manifest: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(case).unwrap()).unwrap();
+    let inspect = |name: &str, manifest: &serde_json::Value| -> serde_json::Value {
+        let file = temp(name, &manifest.to_string());
+        let output = Command::new(env!("CARGO_BIN_EXE_column-breaker"))
+            .arg("inspect")
+            .arg("--manifest")
+            .arg(file)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(0));
+        serde_json::from_slice(&output.stdout).unwrap()
+    };
+    let table = "from \"corpus\".\"main\".\"stg_orders\"";
+    let sql = &mut manifest["nodes"]["model.corpus.orders"]["compiled_code"];
+    *sql = format!(
+        "select {}1{} as x {table}",
+        "(".repeat(3000),
+        ")".repeat(3000)
+    )
+    .into();
+    let report = inspect("nested.json", &manifest);
+    let reason = &report["nodes"]["model.corpus.orders"]["unknown"];
+    assert!(reason.as_str().unwrap().contains("recursion limit"));
+
+    let sql = &mut manifest["nodes"]["model.corpus.orders"]["compiled_code"];
+    *sql = format!("select {} as x {table}", vec!["amount"; 3000].join(" + ")).into();
+    let report = inspect("long.json", &manifest);
+    assert!(report["nodes"]["model.corpus.orders"]["unknown"].is_null());
+}

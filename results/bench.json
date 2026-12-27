@@ -2,11 +2,12 @@
   "models": 500,
   "columns_per_model": 22,
   "manifest_megabytes": 3.3,
+  "binary": "target/x86_64/x86_64-unknown-linux-musl/release/column-breaker",
   "runs": 10,
-  "median_seconds": 0.474,
-  "slowest_seconds": 0.535,
+  "median_seconds": 1.136,
+  "slowest_seconds": 1.461,
   "errors_found": 4,
   "unknown": 0,
   "machine": "Linux x86_64, 4 cores",
-  "load_average_before_runs": 1.1
+  "load_average_before_runs": 2.9
 }
