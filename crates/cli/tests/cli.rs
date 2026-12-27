@@ -130,3 +130,20 @@ fn comment_matches_the_golden_files() {
         assert_eq!(got, want, "{case}");
     }
 }
+
+/// Trimmed manifests written by dbt 1.7, from the renamed_through_star case.
+#[test]
+fn reads_manifests_from_dbt_1_7() {
+    let fixtures = root().join("tests/fixtures/v11");
+    let output = Command::new(env!("CARGO_BIN_EXE_column-breaker"))
+        .arg("check")
+        .arg("--base")
+        .arg(fixtures.join("before.json"))
+        .arg("--head")
+        .arg(fixtures.join("after.json"))
+        .output()
+        .unwrap();
+    let text = String::from_utf8(output.stdout).unwrap();
+    assert_eq!(output.status.code(), Some(1), "{text}");
+    assert!(text.contains("stg_orders.status renamed to order_status"));
+}

@@ -3,6 +3,6 @@
 
 <details><summary>1 note</summary>
 
-- `stg_orders.net` added: `stg_orders` nothing downstream breaks
+- `stg_orders.net` added: nothing downstream breaks
 
 </details>
