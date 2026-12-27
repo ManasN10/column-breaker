@@ -34,6 +34,6 @@ How to resume: read this file, run `git status` and `git log --oneline -10`, the
 
 ## M6 Publish
 - [x] README
-- [ ] `make release-check` from a fresh clone
+- [x] `make release-check` from a fresh clone
 - [ ] Owner confirms the AI assistance note, then tag `v1.0.0` (HUMAN_TODO.md)
 - [ ] Owner makes the repo public and publishes the Action
