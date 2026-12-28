@@ -3,20 +3,43 @@ on:
   push:
     tags: ["v*"]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to build and attach files to. Leave empty for a test build
 
 permissions:
   contents: write
 
+env:
+  GH_TOKEN: ${{ github.token }}
+  # Empty for a test build, which attaches nothing.
+  TAG: ${{ inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+
 jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Create the release if GitHub's release page has not
+        if: env.TAG != ''
+        run: |
+          flags=(--generate-notes --verify-tag)
+          case "$TAG" in *-*) flags+=(--prerelease) ;; esac
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" "${flags[@]}"
+
+  # Each system attaches its own file, so one that gets no machine holds up nobody else.
   build:
+    needs: release
     strategy:
       fail-fast: false
       matrix:
+        # Intel Macs build both Mac files: the free Apple silicon machines are often all taken.
         include:
           - { target: x86_64-unknown-linux-musl, os: ubuntu-latest }
           - { target: aarch64-unknown-linux-musl, os: ubuntu-latest }
-          - { target: aarch64-apple-darwin, os: macos-latest }
-          - { target: x86_64-apple-darwin, os: macos-latest }
+          - { target: aarch64-apple-darwin, os: macos-26-intel }
+          - { target: x86_64-apple-darwin, os: macos-26-intel }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     env:
@@ -26,8 +49,18 @@ jobs:
       CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: rust-lld
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG && format('refs/tags/{0}', env.TAG) || github.ref }}
       - run: rustup target add "$TARGET"
       - run: cargo build --release --locked --target "$TARGET"
+      - name: Check that the Mac file will start
+        if: runner.os == 'macOS'
+        # The build machine is an Intel Mac. Apple silicon also refuses files with no signature.
+        run: |
+          case "$TARGET" in
+            x86_64-*) "target/$TARGET/release/column-breaker" --version ;;
+            *) codesign --verify --verbose "target/$TARGET/release/column-breaker" ;;
+          esac
       - name: Pack
         run: |
           file=column-breaker-$TARGET.tar.gz
@@ -37,24 +70,6 @@ jobs:
         with:
           name: ${{ matrix.target }}
           path: column-breaker-*.tar.gz*
-
-  publish:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    env:
-      GH_TOKEN: ${{ github.token }}
-      TAG: ${{ github.ref_name }}
-    steps:
-      - uses: actions/download-artifact@v6
-        with:
-          merge-multiple: true
-      - run: |
-          flags=(--generate-notes)
-          case "$TAG" in *-*) flags+=(--prerelease) ;; esac
-          # The release already exists when the tag was made on GitHub's release page.
-          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" "${flags[@]}"
-          fi
-          gh release upload "$TAG" column-breaker-* --repo "$GITHUB_REPOSITORY" --clobber
+      - name: Attach to the release
+        if: env.TAG != ''
+        run: gh release upload "$TAG" column-breaker-*.tar.gz* --repo "$GITHUB_REPOSITORY" --clobber

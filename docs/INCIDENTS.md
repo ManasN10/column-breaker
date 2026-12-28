@@ -31,3 +31,8 @@ Test: `very_deep_sql_is_unknown_and_does_not_crash`, and the Release workflow ru
 
 The benchmark had only timed the ordinary build: 0.5 seconds. The static build that Linux users download took 3.2, because it analyzed both versions on two threads that kept waiting for each other to allocate memory. They now run one after the other, and the published number is for the static build.
 Test: `make bench` with `CB_BINARY` set to the static build, as in docs/RESULTS.md.
+
+## The v1.0.0 release had no downloads
+
+GitHub had no free Apple silicon machine, twice, and dropped both Mac builds after 15 minutes. One final step attached all the files, so the finished Linux builds were held back too, and installing failed with a 404. Each system now attaches its own file, both Mac files are built on Intel machines, and an existing tag can be built again by hand.
+Test: `scripts/install.sh v1.0.0` against the real release, as in docs/RESULTS.md.
