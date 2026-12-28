@@ -53,9 +53,14 @@ jobs:
           ref: ${{ env.TAG && format('refs/tags/{0}', env.TAG) || github.ref }}
       - run: rustup target add "$TARGET"
       - run: cargo build --release --locked --target "$TARGET"
-      - name: Check that the Mac file is signed, or Apple silicon will not start it
+      - name: Check that the Mac file will start
         if: runner.os == 'macOS'
-        run: file "target/$TARGET/release/column-breaker" && codesign --verify --verbose "target/$TARGET/release/column-breaker"
+        # The build machine is an Intel Mac. Apple silicon also refuses files with no signature.
+        run: |
+          case "$TARGET" in
+            x86_64-*) "target/$TARGET/release/column-breaker" --version ;;
+            *) codesign --verify --verbose "target/$TARGET/release/column-breaker" ;;
+          esac
       - name: Pack
         run: |
           file=column-breaker-$TARGET.tar.gz
