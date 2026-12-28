@@ -38,8 +38,9 @@ How to resume: read this file, run `git status` and `git log --oneline -10`, the
 - [x] Release builds work for all four targets (Release workflow, run by hand)
 - [x] Owner reviewed the project (2026-12-27) and approved going public
 - [x] History, workflow logs and pull requests checked for secrets and personal details: none found
-- [ ] Owner makes the repo public, then creates the `v1.0.0` release on GitHub: both were refused from the build machine
+- [x] Owner made the repo public and created the `v1.0.0` release (2026-12-27)
+- [x] All four downloads attached and installing tested (2026-12-28)
 
 ## State on 2026-12-27
 
-Every Build row in SPEC.md section 5 has evidence in docs/RESULTS.md. What is left belongs to the owner: going public, the `v1.0.0` release, publishing the Action, and AC7.
+Every Build row in SPEC.md section 5 has evidence in docs/RESULTS.md. Version 1.0.0 is public. What is left belongs to the owner: the Marketplace listing if wanted, and AC7.

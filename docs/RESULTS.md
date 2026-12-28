@@ -12,6 +12,8 @@ Measured results, with the command that produced them. All runs: 2026-12-27, Lin
 | AC6 | One comment, created on the first push and updated in place on the second | Pull request 2 in this repository, two pushes | Comment 8126493340: created 17:41:54, updated 17:44:11 UTC. The check failed on the first push and passed on the second. Also `tests/test_comment.py` against a fake GitHub |
 | AC7 | Open: needs someone outside the project | | |
 
+Release v1.0.0, checked 2026-12-28: all four downloads match their checksums. `scripts/install.sh v1.0.0 FOLDER` and `latest` both install on Linux x86_64, and the installed file gives the same report as the local build on all 60 corpus cases. The Release workflow started the Intel Mac file and checked the Apple silicon signature. The Apple silicon and ARM Linux files have not been run.
+
 Beyond the acceptance rows: 909 of 909 machine-made changes to jaffle_shop_duckdb and jaffle-shop judged right, 215 failing models and tests all named, 0 false alarms (`make public`, `results/mutations.json`). Only names were changed this way, not types or logic.
 
 ## Which models are not in the parse rate
